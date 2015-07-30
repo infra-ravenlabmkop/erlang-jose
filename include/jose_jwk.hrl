@@ -12,12 +12,8 @@
 -ifndef(JOSE_JWK_HRL).
 
 -record(jose_jwk, {
+	keys   = undefined :: undefined | {module(), any()},
 	kty    = undefined :: undefined | {module(), any()},
-	fields = #{}       :: map()
-}).
-
--record(jose_jwk_set, {
-	keys   = undefined :: undefined | [jose_jwk:key()],
 	fields = #{}       :: map()
 }).
 
