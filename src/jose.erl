@@ -11,29 +11,44 @@
 -module(jose).
 
 %% API
--export([require/1]).
+-export([decode/1]).
+-export([encode/1]).
+-export([json_module/0]).
+-export([json_module/1]).
 -export([start/0]).
+
+-define(TAB, jose_jwa).
+
+-define(MAYBE_START_JOSE(F), try
+	F
+catch
+	_:_ ->
+		_ = jose:start(),
+		F
+end).
 
 %%====================================================================
 %% API functions
 %%====================================================================
 
-require([]) ->
-	ok;
-require([App | Apps]) ->
-	case application:ensure_started(App) of
-		ok ->
-			require(Apps);
-		StartError ->
-			StartError
-	end.
+decode(Binary) ->
+	JSONModule = json_module(),
+	JSONModule:decode(Binary).
+
+encode(Term) ->
+	JSONModule = json_module(),
+	JSONModule:encode(Term).
+
+json_module() ->
+	?MAYBE_START_JOSE(ets:lookup_element(?TAB, json_module, 2)).
+
+json_module(JSONModule) when is_atom(JSONModule) ->
+	?MAYBE_START_JOSE(jose_server:json_module(JSONModule)).
 
 start() ->
-	_ = application:load(?MODULE),
-	{ok, Apps} = application:get_key(?MODULE, applications),
-	case require(Apps) of
-		ok ->
-			application:ensure_started(?MODULE);
+	case application:ensure_all_started(?MODULE) of
+		{ok, _} ->
+			ok;
 		StartError ->
 			StartError
 	end.
