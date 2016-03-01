@@ -13,14 +13,11 @@
 -behaviour(jose_curve25519).
 
 %% jose_curve25519 callbacks
--export([ed25519_keypair/0]).
--export([ed25519_keypair/1]).
--export([ed25519_secret_to_public/1]).
+-export([eddsa_keypair/0]).
+-export([eddsa_keypair/1]).
+-export([eddsa_secret_to_public/1]).
 -export([ed25519_sign/2]).
 -export([ed25519_verify/3]).
--export([ed25519ph_keypair/0]).
--export([ed25519ph_keypair/1]).
--export([ed25519ph_secret_to_public/1]).
 -export([ed25519ph_sign/2]).
 -export([ed25519ph_verify/3]).
 -export([x25519_keypair/0]).
@@ -35,17 +32,18 @@
 %% jose_curve25519 callbacks
 %%====================================================================
 
-% Ed25519
-ed25519_keypair() ->
+% EdDSA
+eddsa_keypair() ->
 	libsodium_crypto_sign_ed25519:keypair().
 
-ed25519_keypair(Seed) ->
+eddsa_keypair(Seed) ->
 	libsodium_crypto_sign_ed25519:seed_keypair(Seed).
 
-ed25519_secret_to_public(SecretKey) ->
+eddsa_secret_to_public(SecretKey) ->
 	{PK, _} = libsodium_crypto_sign_ed25519:seed_keypair(SecretKey),
 	PK.
 
+% Ed25519
 ed25519_sign(Message, SecretKey) ->
 	libsodium_crypto_sign_ed25519:detached(Message, SecretKey).
 
@@ -61,15 +59,6 @@ ed25519_verify(Signature, Message, PublicKey) ->
 	end.
 
 % Ed25519ph
-ed25519ph_keypair() ->
-	ed25519_keypair().
-
-ed25519ph_keypair(Seed) ->
-	ed25519_keypair(Seed).
-
-ed25519ph_secret_to_public(SecretKey) ->
-	ed25519_secret_to_public(SecretKey).
-
 ed25519ph_sign(Message, SecretKey) ->
 	ed25519_sign(?PH(Message), SecretKey).
 
@@ -89,6 +78,3 @@ x25519_secret_to_public(SecretKey) ->
 
 x25519_shared_secret(MySecretKey, YourPublicKey) ->
 	libsodium_crypto_scalarmult_curve25519:crypto_scalarmult_curve25519(MySecretKey, YourPublicKey).
-	% MySecretCurve25519 = libsodium_crypto_sign_ed25519:sk_to_curve25519(MySecretKey),
-	% YourPublicCurve25519 = libsodium_crypto_sign_ed25519:pk_to_curve25519(YourPublicKey),
-	% libsodium_crypto_scalarmult:crypto_scalarmult(MySecretCurve25519, YourPublicCurve25519).
