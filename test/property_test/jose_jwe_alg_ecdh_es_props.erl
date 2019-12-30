@@ -44,7 +44,9 @@ ec_curve() ->
 	oneof([
 		secp256r1,
 		secp384r1,
-		secp521r1
+		secp521r1,
+		x25519,
+		x448
 	]).
 
 % ec_curve() ->
@@ -67,6 +69,16 @@ ec_curve() ->
 % 		ec_curve(),
 % 		ec_keypair(CurveId)).
 
+ec_keypair(x25519) ->
+	SecretJWK = jose_jwk:generate_key({okp, 'X25519'}),
+	{_, SecretKey} = jose_jwk:to_key(SecretJWK),
+	{_, PublicKey} = jose_jwk:to_public_key(SecretJWK),
+	{SecretKey, PublicKey};
+ec_keypair(x448) ->
+	SecretJWK = jose_jwk:generate_key({okp, 'X448'}),
+	{_, SecretKey} = jose_jwk:to_key(SecretJWK),
+	{_, PublicKey} = jose_jwk:to_public_key(SecretJWK),
+	{SecretKey, PublicKey};
 ec_keypair(CurveId) ->
 	ECPrivateKey = #'ECPrivateKey'{parameters=ECParameters, publicKey=Octets0} = public_key:generate_key({namedCurve, pubkey_cert_records:namedCurves(CurveId)}),
 	Octets = case Octets0 of
